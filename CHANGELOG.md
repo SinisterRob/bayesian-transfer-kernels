@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add streaming Kalman filters, time-varying state traces, local level and trend models, dynamic regression and Rauch–Tung–Striebel smoothing.
+- Learn scalar affine relationships from independent noisy pairs. Retain uncertainty in slope, offset and residual variance, and flag rank-deficient designs.
+- Expose normalized mixture log weights and extend adaptive quadrature internally to signed slope coordinates.
 - Add Gaussian and normal-inverse-gamma regression, mergeable summaries and checked coefficient transfer.
 - Fuse disjoint Gaussian fits with a common baseline. Compare joint dependence scenarios and bound the standard deviation of a sum.
 - Add `exchange::Observation::Linear` and the experimental BTKF v1 `linear:variance` tag. Update exhaustive matches. Older readers reject this new tag.

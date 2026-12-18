@@ -19,4 +19,6 @@ Each milestone should retain paired target-only comparisons and make approximati
 
 Experimental [adaptive borrowing and Gaussian conditioning](ADAPTIVE.md) cover single-discount power priors, plug-in and integrated normal random effects, and conditional Gaussian predictions. [Regression and fusion](REGRESSION.md) add replayable Gaussian coefficient fits, shared-baseline checks, dense dependence grids and scalar projection bounds. General-purpose integration, multivariate discounts and structured covariance representations remain open.
 
+[Dynamic models](DYNAMICS.md) support time-varying linear Gaussian filtering and smoothing. [Learned affine transfer](LEARNED.md) covers scalar pairs with supplied measurement covariance and a finite residual variance prior. Matrix-valued learned maps, general abstention policies and calibration of multi-fidelity Gaussian process hyperparameters remain open.
+
 Longer-term research includes multitask models, more general Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.

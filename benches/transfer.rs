@@ -150,5 +150,59 @@ fn regression(c: &mut Criterion) {
         b.iter(|| sensitivity_grid(&x, &y, black_box(&[&[-6.], &[0.], &[6.]]), &map).unwrap())
     });
 }
-criterion_group!(kernels, benches, multifidelity, borrowing, regression);
+
+fn dynamics(c: &mut Criterion) {
+    use bayesian_transfer_kernels::{
+        adaptive::Quadrature, dynamics::DynamicLinearModel, learned::*, regression::RegressionRow,
+    };
+    let dlm = DynamicLinearModel::local_trend(Gaussian::ridge(2, 1.).unwrap(), 0.1, 0.01).unwrap();
+    let rows: Vec<_> = (0..32)
+        .map(|i| Some(RegressionRow::new(vec![1., 0.], (i as f64 / 4.).sin(), 0.2).unwrap()))
+        .collect();
+    c.bench_function("kalman_32", |b| {
+        b.iter(|| dlm.filter(black_box(&rows)).unwrap())
+    });
+    let trace = dlm.filter(&rows).unwrap();
+    c.bench_function("smoother_32", |b| {
+        b.iter(|| black_box(&trace).smooth().unwrap())
+    });
+    let prior = AffinePrior {
+        population: Normal::new(0., 2.).unwrap(),
+        slope: Normal::new(0., 2.).unwrap(),
+        offset: Normal::new(0., 1.).unwrap(),
+    };
+    let data = [
+        (-2., 2., 0.5, 0.5, 0.125),
+        (0., 0., 0.25, 0.5, -0.125),
+        (2., -1., 1., 0.25, 0.125),
+    ]
+    .map(
+        |(source, target, source_variance, target_variance, covariance)| CalibrationPair {
+            source,
+            target,
+            source_variance,
+            target_variance,
+            covariance,
+        },
+    );
+    c.bench_function("affine_learn_3", |b| {
+        b.iter(|| {
+            prior
+                .fit(
+                    black_box(&data),
+                    &[(0.25, 2.), (1., 1.)],
+                    Quadrature::default(),
+                )
+                .unwrap()
+        })
+    });
+}
+criterion_group!(
+    kernels,
+    benches,
+    multifidelity,
+    borrowing,
+    regression,
+    dynamics
+);
 criterion_main!(kernels);

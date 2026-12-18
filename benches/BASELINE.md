@@ -49,3 +49,13 @@ A separate run used the same 60-sample protocol on CPU 8. Regression includes fo
 | `sensitivity_3` | 234.60 ns |
 | `regression_4x2` | 322.83 ns |
 | `fusion_2x2` | 885.77 ns |
+
+## Dynamic models and learned transfer
+
+A separate run used the same 60-sample protocol on CPU 8. The two-state local trend model consumes 32 scalar responses. The forward pass stores the trace. The backward pass starts with that trace and calculates smoothed states and adjacent covariances. The map benchmark includes fitting both candidate residual variances with default quadrature.
+
+| Benchmark | Median |
+|---|---:|
+| `smoother_32` | 11.79 µs |
+| `kalman_32` | 14.01 µs |
+| `affine_learn_3` | 228.52 µs |

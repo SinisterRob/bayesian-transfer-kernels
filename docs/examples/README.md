@@ -13,6 +13,8 @@ Run each from the repository root with `cargo run --example NAME`.
 | [borrowing](../../examples/borrowing.rs) | Learn one historical power and compare six methods at three prefix sizes. Check which predictions lose under moderate shift. |
 | [regression](../../examples/regression.rs) | Merge two data partitions. Compare Normal and Student t forecasts using the same design. |
 | [fusion](../../examples/fusion.rs) | Import two external fits, reject a duplicate, transfer their coefficient contrast, and vary dependence in a separate sum. |
+| [dynamics](../../examples/dynamics.rs) | Estimate a level and slope, revisit a missing reading using the smoother, then forecast an unseen response. |
+| [learned](../../examples/learned.rs) | Learn a scalar affine relationship with measurement errors, score two outcomes, and fall back on a rank-deficient example. |
 | [conditioning](../../examples/conditioning.rs) | Compare a noisy sum with observing a single coordinate exactly. |
 | [replay](../../examples/replay.rs) | Import a count fit, add three waits, and remove the original evidence to compare held-out scores. |
 | [risk_surface](../../examples/risk_surface.rs) | Integrate the mixture loss on two grids. Look for shifts where borrowing hurts even after the source weight falls. |
