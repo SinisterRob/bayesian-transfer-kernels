@@ -255,7 +255,7 @@ The [co-kriging example](https://github.com/SinisterRob/bayesian-transfer-kernel
 Single-threaded release Criterion medians on an Intel Core i9-14900K (Linux x86-64, Rust 1.100.1). Conditioning and prediction are measured separately. See the [benchmark protocol](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/benches/BASELINE.md) for run settings.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/v0.2.0/assets/benchmarks.svg" alt="Median latency of fifteen Bayesian transfer kernels on a logarithmic scale" width="100%" />
+  <img src="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/e4c7d376da7b21a129eeb4dc53bfdee2c11e38eb/assets/benchmarks.svg" alt="Median latency of fifteen Bayesian transfer kernels on a logarithmic scale" width="100%" />
 </p>
 
 <details>
