@@ -12,6 +12,7 @@ pub mod exchange;
 pub mod fusion;
 pub mod gaussian;
 pub mod hierarchical;
+pub mod learned;
 pub mod multifidelity;
 mod numerics;
 pub mod predictive;

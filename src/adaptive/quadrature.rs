@@ -23,7 +23,7 @@ struct Panel<M> {
     left: f64,
     right: f64,
     nodes: Vec<Node<M>>,
-    // Raw integrals of 1, x, x^2 in log space.
+    // Raw integrals of 1, |x|, x^2 in log space.
     high: [f64; 3],
     low: [f64; 3],
 }
@@ -44,7 +44,7 @@ fn panel<M>(left: f64, right: f64, f: &impl Fn(f64) -> Result<(f64, f64, M)>) ->
             return Err(Error::Numerical);
         }
         let (x, log_density, model) = f(u)?;
-        pos(x)?;
+        finite(x)?;
         nodes.push(Node {
             x,
             log_weight: finite(log_density + (half * w).ln())?,
@@ -55,8 +55,21 @@ fn panel<M>(left: f64, right: f64, f: &impl Fn(f64) -> Result<(f64, f64, M)>) ->
     let mut high = [0.; 3];
     let mut low = [0.; 3];
     for k in 0..3 {
-        let log_term = |a: &Node<M>| a.log_weight + k as f64 * a.x.ln();
+        // For signed hyperparameters monitor absolute first moments to avoid
+        // cancellation in the relative convergence criterion.
+        let log_term = |a: &Node<M>| {
+            if k == 0 {
+                a.log_weight
+            } else {
+                a.log_weight + k as f64 * a.x.abs().ln()
+            }
+        };
         let max = nodes.iter().map(log_term).fold(f64::NEG_INFINITY, f64::max);
+        if max == f64::NEG_INFINITY {
+            high[k] = max;
+            low[k] = max;
+            continue;
+        }
         let terms = nodes.iter().map(|a| (log_term(a) - max).exp());
         high[k] = finite(max + sum(terms.clone()).ln())?;
         low[k] = max + sum(terms.zip(&ratios).map(|(v, r)| v * r)).ln();
@@ -70,7 +83,7 @@ fn panel<M>(left: f64, right: f64, f: &impl Fn(f64) -> Result<(f64, f64, M)>) ->
     })
 }
 
-pub(super) fn integrate<M>(
+pub(crate) fn integrate<M>(
     config: Quadrature,
     f: impl Fn(f64) -> Result<(f64, f64, M)>,
 ) -> Result<Integrated<M>> {

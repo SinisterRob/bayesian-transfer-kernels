@@ -172,6 +172,10 @@ impl<M> Mixture<M> {
     pub fn robust(transfer: M, weak: M, w: f64) -> Result<Self> {
         Self::new(vec![(unit(w)?, transfer), (1. - w, weak)])
     }
+    /// Normalized log probabilities, retaining components too small to exponentiate.
+    pub fn log_weights(&self) -> &[f64] {
+        &self.logs
+    }
     /// Normalized posterior model probabilities.
     pub fn weights(&self) -> Vec<f64> {
         self.logs.iter().map(|l| l.exp()).collect()

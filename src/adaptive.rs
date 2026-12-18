@@ -2,7 +2,7 @@
 //! These are deterministic quadrature approximations. Score the returned
 //! mixture directly to retain uncertainty in the transfer relationship.
 use crate::*;
-mod quadrature;
+pub(crate) mod quadrature;
 
 /// Integration policy on the unit interval after a change of variable.
 #[derive(Clone, Copy, Debug)]
