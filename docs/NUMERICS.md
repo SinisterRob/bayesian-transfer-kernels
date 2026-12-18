@@ -1,0 +1,9 @@
+# Numerical conventions and limits
+
+* Parameters are finite binary64 values. Normal inputs use variance. Gamma uses shape and rate. Inverse-gamma uses shape and scale. Student t uses location, scale and degrees of freedom.
+* Count inputs above 2^53 are rejected on conversion. With large counts or concentrated priors, cancellation in log masses and small posterior increments can cost precision well below that bound. Rescale continuous inputs when possible. No arbitrary precision is used at runtime.
+* Matrices are dense row-major arrays. Inputs must be exactly symmetric. Cholesky solves avoid explicit inversion. Gaussian projections allow singular covariances, while inverse-Wishart scales require positive definiteness. Tiny negative diagonal residuals up to 1e-14 relative to the diagonal may be treated as zero in semidefinite checks. Nearly rank-deficient inputs may be rejected. No diagonal jitter is added.
+* Gaussian CDF evaluation uses a series near the origin and a Mills ratio continued fraction outside it. Quantiles use bisection over ±40 standard deviations. Tail probabilities may round to zero or one. The 201 reference values in the tests were calculated with mpmath at 70 decimal digits using erfc(−x/√2)/2 on a grid from −10 to 10.
+* Log Gamma uses recurrence followed by a Stirling expansion. Rising factorials for large starting values use differences expressed with log1p. Mixture updates normalize in log space.
+* Every model implements log predictive mass or density. Gaussian calibration and quantiles, Lomax waiting-time probabilities and quantiles, Gaussian and empirical CRPS have dedicated methods. No general sampler or multivariate CDF is included.
+* Numerical failures, incompatible shapes and undefined moments return typed errors. Exactness refers to the probability model in real arithmetic. Floating-point computations remain approximate.

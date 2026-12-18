@@ -1,0 +1,40 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo doc --locked --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: rustup target add wasm32-unknown-unknown
+      - run: cargo build --locked --lib --target wasm32-unknown-unknown
+      - run: test "$(cargo tree --locked --edges normal,build --target all --prefix none | wc -l)" -eq 1
+      - run: cargo package --locked
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --locked --all-targets
+      - run: cargo test --locked --doc
+      - name: Run examples
+        shell: bash
+        run: |
+          for example in examples/*.rs; do
+            cargo run --locked --example "$(basename "$example" .rs)"
+          done
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.97.0 --profile minimal
+      - run: cargo +1.97.0 test --locked --all-targets

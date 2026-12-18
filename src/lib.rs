@@ -1,0 +1,22 @@
+#![doc = include_str!("../README.md")]
+#![forbid(unsafe_code)]
+#![deny(missing_docs, clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+pub mod conjugate;
+pub mod cross_family;
+pub mod diagnostics;
+pub mod distributions;
+pub mod error;
+pub mod hierarchical;
+mod numerics;
+pub mod predictive;
+pub mod scoring;
+pub mod transfer;
+/// Common models, operators, and traits.
+pub mod prelude {
+    pub use crate::{
+        conjugate::*, cross_family::*, diagnostics::*, distributions::*, error::*, hierarchical::*,
+        predictive::*, scoring::*, transfer::*,
+    };
+}
+use numerics::*;
+use prelude::*;

@@ -1,0 +1,20 @@
+[package]
+name = "bayesian-transfer-kernels"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Exact Bayesian updating, cross-family transfer and predictive evaluation in pure Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/SinisterRob/bayesian-transfer-kernels"
+keywords = ["bayesian", "transfer-learning", "statistics", "inference", "probability"]
+categories = ["mathematics", "science"]
+exclude = ["/assets", "/.github"]
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false }
+proptest = { version = "1", default-features = false, features = ["std"] }
+statrs = { version = "0.18", default-features = false }
+
+[[bench]]
+name = "transfer"
+harness = false
