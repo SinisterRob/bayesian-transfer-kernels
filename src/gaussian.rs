@@ -116,7 +116,7 @@ impl Gaussian {
         }
         let remaining: Vec<_> = (0..n).filter(|&i| !used[i]).collect();
         Ok(self
-            .condition(&h, &vec![0.; m * m], values, &remaining)?
+            .condition(&h, &vec![0.; m * m], values, &remaining, None)?
             .fit)
     }
 
@@ -140,7 +140,35 @@ impl Gaussian {
     ) -> Result<Innovation> {
         let n = self.mean.len();
         dimensions(n, values.len())?;
-        self.condition(h, noise, values, &(0..n).collect::<Vec<_>>())
+        self.condition(h, noise, values, &(0..n).collect::<Vec<_>>(), None)
+    }
+
+    // X | F X + e at the predicted mean, and its regression on the innovation.
+    pub(crate) fn backward(&self, transition: &Affine) -> Result<Affine> {
+        let n = self.mean.len();
+        let m = transition.b.len();
+        dimensions(n, m)?;
+        if transition.a.len() != n * m {
+            return Err(Error::Shape);
+        }
+        let center: Vec<_> = transition
+            .a
+            .chunks_exact(n)
+            .map(|row| dot(row, &self.mean))
+            .collect();
+        let mut gain = vec![0.; n * m];
+        let step = self.condition(
+            &transition.a,
+            &transition.q,
+            &center,
+            &(0..n).collect::<Vec<_>>(),
+            Some(&mut gain),
+        )?;
+        Ok(Affine {
+            a: gain,
+            b: self.mean.clone(),
+            q: step.fit.posterior.cov,
+        })
     }
 
     fn condition(
@@ -149,6 +177,7 @@ impl Gaussian {
         noise: &[f64],
         values: &[f64],
         keep: &[usize],
+        gain: Option<&mut [f64]>,
     ) -> Result<Innovation> {
         let (n, m) = (self.mean.len(), values.len());
         if h.len() != n * m || noise.len() != m * m {
@@ -171,6 +200,15 @@ impl Gaussian {
             root[(m + i) * d + m..(m + i + 1) * d].copy_from_slice(&f[k * n..(k + 1) * n]);
         }
         eliminate(&mut root, d, m)?;
+        if let Some(gain) = gain {
+            // For joint square root [L 0; B C], solve G L = B row by row.
+            for (i, g) in gain.chunks_exact_mut(m).enumerate() {
+                for j in (0..m).rev() {
+                    let tail = sum((j + 1..m).map(|k| g[k] * root[k * d + j]));
+                    g[j] = finite((root[(m + i) * d + j] - tail) / root[j * d + j])?;
+                }
+            }
+        }
         let mut log_diag = 0.;
         for i in 0..m {
             let diag = root[i * d + i];

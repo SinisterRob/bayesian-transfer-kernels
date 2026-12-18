@@ -6,6 +6,7 @@ pub mod conjugate;
 pub mod cross_family;
 pub mod diagnostics;
 pub mod distributions;
+pub mod dynamics;
 pub mod error;
 pub mod exchange;
 pub mod fusion;
