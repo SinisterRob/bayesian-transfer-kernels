@@ -11,6 +11,8 @@ Run each from the repository root with `cargo run --example NAME`.
 | [conflict](../../examples/conflict.rs) | Compare target-only, full, 2% historical power and a 90% informative mixture. Change the target shift to see when borrowing becomes harmful. |
 | [population](../../examples/population.rs) | Exclude each task, estimate a population prior from the other four, then reveal three measurements in order. Positive loss differences mark harmful transfer. |
 | [borrowing](../../examples/borrowing.rs) | Learn one historical power and compare six methods at three prefix sizes. Check which predictions lose under moderate shift. |
+| [regression](../../examples/regression.rs) | Merge two data partitions. Compare Normal and Student t forecasts using the same design. |
+| [fusion](../../examples/fusion.rs) | Import two external fits, reject a duplicate, transfer their coefficient contrast, and vary dependence in a separate sum. |
 | [conditioning](../../examples/conditioning.rs) | Compare a noisy sum with observing a single coordinate exactly. |
 | [replay](../../examples/replay.rs) | Import a count fit, add three waits, and remove the original evidence to compare held-out scores. |
 | [risk_surface](../../examples/risk_surface.rs) | Integrate the mixture loss on two grids. Look for shifts where borrowing hurts even after the source weight falls. |

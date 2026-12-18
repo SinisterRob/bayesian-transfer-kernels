@@ -39,3 +39,13 @@ The three additions to the chart use the same pinned CPU, toolchain and settings
 | `condition_linear_2x1` | 129.01 ns |
 | `random_effects_4` | 108.23 µs |
 | `normalized_power_4x4` | 155.40 µs |
+
+## Regression, fusion and dependence
+
+A separate run used the same 60-sample protocol on CPU 8. Regression includes four summary insertions and a known-noise fit. Fusion includes replay and the information-form check on two decoded fits. The sensitivity grid validates three joint laws and projects each onto a sum.
+
+| Benchmark | Median |
+|---|---:|
+| `sensitivity_3` | 234.60 ns |
+| `regression_4x2` | 322.83 ns |
+| `fusion_2x2` | 885.77 ns |

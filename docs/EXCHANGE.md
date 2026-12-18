@@ -43,7 +43,7 @@ This experimental format is local to this library. Integers are unsigned little-
 | `nig:shape-scale` | mean, kappa, shape, inverse-gamma scale |
 | `dirichlet` | concentration vector |
 | `niw:scale` | mean vector, kappa, degrees of freedom, scale matrix |
-| `gaussian:covariance` | mean vector, covariance matrix, law only |
+| `gaussian:covariance` | mean vector, covariance matrix, optional linear history |
 | `student:scale` | location, scale, degrees of freedom, law only |
 
 | Design tag | Payload |
@@ -54,7 +54,10 @@ This experimental format is local to this library. Integers are unsigned little-
 | `wait`, `censored`, `scalar` | one binary64 value |
 | `histogram` | d counts as u64 |
 | `vector` | d binary64 values |
+| `linear:variance` | d feature values, response, known noise variance, all binary64 |
 
-The reader accepts at most 4 MiB, 128 axes, 4096 assumptions and 4096 rows. It also limits vector-scale replay to 64 million units of row count × d³. Unknown tags or versions, trailing bytes, invalid support, inconsistent dimensions, missing declarations and duplicate IDs fail. The caller supplies expected coordinates separately. A replayable file must reproduce its posterior using exact parameter equality in the declared row order. For foreign fits computed with different rounding, import the law alone or explicitly replay the observations and compare outside the decoder. A convention mislabeled by the producer cannot always be detected.
+The experimental `linear:variance` tag adds [Gaussian regression](REGRESSION.md) to version 1. Existing encodings are unchanged. Readers predating this extension reject records that contain the new tag. Supply ordered coefficient names in the axes and use a consistent response unit. The design values must use the stated coefficient convention. Include a constant feature for an intercept. A vector of independent response values under the unknown-covariance model still uses `vector`.
+
+The reader accepts at most 4 MiB, 128 axes, 4096 assumptions and 4096 rows. It also limits vector-scale and linear Gaussian replay to 64 million units of row count × d³. Unknown tags or versions, trailing bytes, invalid support, inconsistent dimensions, missing declarations and duplicate IDs fail. The caller supplies expected coordinates separately. A replayable file must reproduce its posterior using exact parameter equality in the declared row order. For foreign fits computed with different rounding, import the law alone or explicitly replay the observations and compare outside the decoder. A convention mislabeled by the producer cannot always be detected.
 
 The format does not encode arbitrary transfer graphs, mixtures, learned priors, Dirichlet trees or approximation histories. It provides no authentication or encryption.

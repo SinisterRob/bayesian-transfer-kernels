@@ -24,7 +24,7 @@ $$
 
 The denominator is implicit in the normalized distribution returned by each weighted update. Adding historical log scores to the node weights would change the model. An empty target prefix must recover the specified Beta prior on the power. A useful independent test uses a uniform parameter prior and a uniform discount. A historical success followed by a target failure gives likelihood $1/(2+a)$ and integrated evidence $\log(3/2)$.
 
-The raw API accepts the seven conjugate models and independent, unweighted rows. Each call uses one common power for the entire historical slice. To learn a discount from external data, call `source.learn_discount(&target, relationship, prior, policy)`. Both fits must have replayable unit-weight histories, compatible coordinates, the same baseline, disjoint IDs and a declared independence relationship. The result keeps both input fits, which include observations. The binary exchange format has no tag for the derived mixture. Recompute it from the inputs and settings.
+The raw API accepts the seven original conjugate models and both [regression models](REGRESSION.md) with independent, unweighted rows. Each call uses one common power for the entire historical slice. To learn a discount from external data, call `source.learn_discount(&target, relationship, prior, policy)`. Both fits must have replayable unit-weight histories, compatible coordinates, the same baseline, disjoint IDs and a declared independence relationship. The result keeps both input fits, which include observations. The binary exchange format has no tag for the derived mixture. Recompute it from the inputs and settings.
 
 Two views of the same observation, even with different filenames, violate this model. A historical count and the waits that generated it are an example. Reusing a target prefix after fitting would also duplicate evidence.
 
@@ -51,7 +51,7 @@ The internal adaptive Gauss–Kronrod rule uses 7 and 15 points on each panel. I
 - `interval_95` uses weighted node quantiles. Panels containing the endpoints are refined to at most 0.0001 estimated probability mass. This is a probability resolution target. The interval endpoints can have larger errors in parameter units.
 - The initial fit controls the grid. After strongly conflicting new data, refit on the enlarged prefix and check sensitivity to tolerance and prior scale. Updating a saved mixture only reweights existing nodes.
 - The default tolerance is 1e−9 with 96 panels. The supported ranges are 1e−12 to 1e−3 and 4 to 128 panels. Exhausting the panel budget returns `Error::Limit`. Each retained panel carries 15 conditional models. There are at most 3,780 integrand evaluations.
-- Beta shapes lie in [0.25, 1000]. Half-Student degrees of freedom lie in [3, 1000]. Each integral allows at most 4,096 rows. Power-prior replay also caps rows times work per row at 65,536. Scalars cost one unit, a histogram costs its length, and a vector with unknown covariance costs the cube of its dimension.
+- Beta shapes lie in [0.25, 1000]. Half-Student degrees of freedom lie in [3, 1000]. Each integral allows at most 4,096 rows. Power-prior replay also caps rows times work per row at 65,536. Scalars cost one unit, a histogram costs its length, and vector-scale and regression updates cost the cube of their dimension.
 
 ## A held-out comparison
 

@@ -109,5 +109,46 @@ fn borrowing(c: &mut Criterion) {
         })
     });
 }
-criterion_group!(kernels, benches, multifidelity, borrowing);
+
+fn regression(c: &mut Criterion) {
+    use bayesian_transfer_kernels::{
+        exchange::{Coordinates, Dependence, Fit},
+        fusion::*,
+        regression::*,
+    };
+    let rows = [(-2., -2., 0.5), (0., 1., 1.), (1., 2., 2.), (3., 7., 4.)]
+        .map(|(x, y, v)| RegressionRow::new(vec![1., x], y, v).unwrap());
+    let prior = Gaussian::ridge(2, 1.).unwrap();
+    c.bench_function("regression_4x2", |b| {
+        b.iter(|| {
+            let mut stats = RegressionStats::new(2).unwrap();
+            for r in black_box(&rows) {
+                stats.push(r).unwrap();
+            }
+            stats.fit(&prior).unwrap()
+        })
+    });
+    let axes = Coordinates {
+        latent: "response".into(),
+        unit: "unit".into(),
+        axes: vec!["x".into(), "y".into()],
+    };
+    let a = Fit::decode(include_bytes!("../tests/fixtures/linear-a.btkf"), &axes).unwrap();
+    let b = Fit::decode(include_bytes!("../tests/fixtures/linear-b.btkf"), &axes).unwrap();
+    let independent = Dependence::DisjointIndependent("disjoint independent runs");
+    c.bench_function("fusion_2x2", |bench| {
+        bench.iter(|| fuse(black_box(&[&a, &b]), independent).unwrap())
+    });
+    let x = Gaussian::ridge(1, 4.).unwrap();
+    let y = Gaussian::ridge(1, 9.).unwrap();
+    let map = Affine {
+        a: vec![1., 1.],
+        b: vec![0.],
+        q: vec![0.],
+    };
+    c.bench_function("sensitivity_3", |b| {
+        b.iter(|| sensitivity_grid(&x, &y, black_box(&[&[-6.], &[0.], &[6.]]), &map).unwrap())
+    });
+}
+criterion_group!(kernels, benches, multifidelity, borrowing, regression);
 criterion_main!(kernels);

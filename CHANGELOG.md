@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Gaussian and normal-inverse-gamma regression, mergeable summaries and checked coefficient transfer.
+- Fuse disjoint Gaussian fits with a common baseline. Compare joint dependence scenarios and bound the standard deviation of a sum.
+- Add `exchange::Observation::Linear` and the experimental BTKF v1 `linear:variance` tag. Update exhaustive matches. Older readers reject this new tag.
 - Add integrated Gaussian random effects, a plug-in comparison and normalized power priors with quadrature diagnostics.
 - Check external histories with `Fit::learn_discount` and compare frozen forecasts using `Comparison::score`.
 - Add Gaussian marginals and square-root conditioning for exact coordinates and noisy linear measurements.
