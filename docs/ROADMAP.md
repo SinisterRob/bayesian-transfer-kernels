@@ -17,4 +17,6 @@ The API is pre-1.0. Only the first milestone has shipped. The working tree inclu
 
 Each milestone should retain paired target-only comparisons and make approximations explicit.
 
-Longer-term research includes normalized power priors, multitask models, more general Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.
+Experimental [adaptive borrowing and Gaussian conditioning](ADAPTIVE.md) cover single-discount power priors, plug-in and integrated normal random effects, and conditional Gaussian predictions. General-purpose integration, multivariate discounts and dependence sensitivity remain open.
+
+Longer-term research includes multitask models, more general Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.

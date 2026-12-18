@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add integrated Gaussian random effects, a plug-in comparison and normalized power priors with quadrature diagnostics.
+- Check external histories with `Fit::learn_discount` and compare frozen forecasts using `Comparison::score`.
+- Add Gaussian marginals and square-root conditioning for exact coordinates and noisy linear measurements.
 - Add two-level Gaussian process prediction, joint uncertainty and per-cost variance reduction.
 - Add control-variate planning, multilevel estimation and synthetic cross-target checks.
 - Import validated laws and replay disjoint evidence with a common baseline, fixed powers and explicit rate units.

@@ -29,3 +29,13 @@ taskset -c 8 cargo bench --locked --bench transfer -- --warm-up-time 1 --measure
 ```
 
 Choose an available logical CPU on your host. Read `median.point_estimate` in nanoseconds from each `target/criterion/<kernel>/new/estimates.json`. The chart and table round each median to two decimal places in the displayed unit.
+
+## Adaptive borrowing and conditioning
+
+The three additions to the chart use the same pinned CPU, toolchain and settings in a separate run. The four tasks are the historical estimates from the borrowing example. Both integrations include posterior mixture construction and interval refinement under the default policy.
+
+| Benchmark | Median |
+|---|---:|
+| `condition_linear_2x1` | 129.01 ns |
+| `random_effects_4` | 108.23 µs |
+| `normalized_power_4x4` | 155.40 µs |

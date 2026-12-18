@@ -75,5 +75,39 @@ fn multifidelity(c: &mut Criterion) {
         b.iter(|| Pilot::fit(black_box(&pairs)).unwrap())
     });
 }
-criterion_group!(kernels, benches, multifidelity);
+
+fn borrowing(c: &mut Criterion) {
+    use bayesian_transfer_kernels::adaptive::*;
+    let base = Normal::new(0., 100.).unwrap();
+    let tasks = [-0.5, 0.75, -0.25, 0.].map(|v| Normal::new(v, 0.25).unwrap());
+    let prior = DiscountPrior::beta(1., 1.).unwrap();
+    let prefix = [2.25, 1.5, 2.75, 1.75].map(|v| Normal::new(v, 1.).unwrap());
+    let policy = Quadrature::default();
+    c.bench_function("normalized_power_4x4", |b| {
+        b.iter(|| {
+            normalized_power_prior(&base, black_box(&tasks), black_box(&prefix), prior, policy)
+                .unwrap()
+        })
+    });
+    c.bench_function("random_effects_4", |b| {
+        b.iter(|| {
+            random_effects(
+                base,
+                black_box(&tasks),
+                Heterogeneity::HalfNormal(1.),
+                policy,
+            )
+            .unwrap()
+        })
+    });
+    let joint = Gaussian::new(vec![0., 0.], vec![1., 0.5, 0.5, 1.]).unwrap();
+    c.bench_function("condition_linear_2x1", |b| {
+        b.iter(|| {
+            joint
+                .condition_linear(black_box(&[1., 1.]), &[1.], black_box(&[4.]))
+                .unwrap()
+        })
+    });
+}
+criterion_group!(kernels, benches, multifidelity, borrowing);
 criterion_main!(kernels);
