@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Add streaming Kalman filters, time-varying state traces, local level and trend models, dynamic regression and Rauch–Tung–Striebel smoothing.
 - Learn scalar affine relationships from independent noisy pairs. Retain uncertainty in slope, offset and residual variance, and flag rank-deficient designs.

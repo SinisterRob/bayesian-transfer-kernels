@@ -1,6 +1,6 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner.svg" />
-  <img src="assets/banner-light.svg" alt="bayesian-transfer-kernels — Bayesian inference in Rust" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/v0.2.0/assets/banner.svg" />
+  <img src="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/v0.2.0/assets/banner-light.svg" alt="bayesian-transfer-kernels — Bayesian inference in Rust" width="100%" />
 </picture>
 
 # bayesian-transfer-kernels — Bayesian Transfer Learning in Rust
@@ -15,7 +15,7 @@ The crate has **zero runtime or build dependencies**, forbids `unsafe` code, and
 
 ## API Stability
 
-`bayesian-transfer-kernels` is pre-1.0. The [v0.1.0 release](https://github.com/SinisterRob/bayesian-transfer-kernels/releases/tag/v0.1.0) contains the original analytical kernels. The examples below use `main`, which also includes external fit exchange, Dirichlet trees, Gaussian risk comparisons, adaptive borrowing, regression, Gaussian fusion, dynamic models, learned affine transfer, and multi-fidelity methods. These additions are experimental. If you match every variant of `Error` or `exchange::Observation`, update your matches for the new variants. See the [changelog](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/ROADMAP.md).
+`bayesian-transfer-kernels` is pre-1.0. The [v0.1.0 release](https://github.com/SinisterRob/bayesian-transfer-kernels/releases/tag/v0.1.0) contains the original analytical kernels. The examples below use v0.2.0, which adds external fit exchange, Dirichlet trees, Gaussian risk comparisons, adaptive borrowing, regression, Gaussian fusion, dynamic models, learned affine transfer, and multi-fidelity methods. These additions are experimental. If you match every variant of `Error` or `exchange::Observation`, update your matches for the new variants. See the [changelog](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/ROADMAP.md).
 
 ## Documentation & Repository
 
@@ -27,24 +27,24 @@ The crate has **zero runtime or build dependencies**, forbids `unsafe` code, and
 - [Kalman filtering and smoothing](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/DYNAMICS.md) · [Learning affine maps from noisy pairs](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/LEARNED.md)
 - [Negative transfer and category aggregation](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/RESEARCH_CHECKS.md)
 
-Build the API documentation locally with `cargo doc --locked --no-deps --open`.
+Read the [API documentation](https://docs.rs/bayesian-transfer-kernels/0.2.0/) or build it locally with `cargo doc --locked --no-deps --open`.
 
 ## Installation
 
-`bayesian-transfer-kernels` requires Rust 1.97 or later and authenticated Git access to this private repository.
+`bayesian-transfer-kernels` requires Rust 1.97 or later.
 
 ```bash
-cargo add bayesian-transfer-kernels --git https://github.com/SinisterRob/bayesian-transfer-kernels.git --branch main
+cargo add bayesian-transfer-kernels@0.2.0
 ```
 
 Or add the dependency to `Cargo.toml`.
 
 ```toml
 [dependencies]
-bayesian-transfer-kernels = { git = "https://github.com/SinisterRob/bayesian-transfer-kernels.git", branch = "main" }
+bayesian-transfer-kernels = "0.2"
 ```
 
-For reproducible analyses, replace `branch = "main"` with `rev` set to the full commit SHA used for the analysis.
+For reproducible applications, commit `Cargo.lock` and run with `--locked`.
 
 ## Getting Started
 
@@ -253,7 +253,7 @@ The [co-kriging example](https://github.com/SinisterRob/bayesian-transfer-kernel
 Single-threaded release Criterion medians on an Intel Core i9-14900K (Linux x86-64, Rust 1.100.1). Conditioning and prediction are measured separately. See the [benchmark protocol](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/benches/BASELINE.md) for run settings.
 
 <p align="center">
-  <img src="assets/benchmarks.svg" alt="Median latency of fifteen Bayesian transfer kernels on a logarithmic scale" width="100%" />
+  <img src="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/v0.2.0/assets/benchmarks.svg" alt="Median latency of fifteen Bayesian transfer kernels on a logarithmic scale" width="100%" />
 </p>
 
 <details>

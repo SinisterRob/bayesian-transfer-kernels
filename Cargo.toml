@@ -1,11 +1,13 @@
 [package]
 name = "bayesian-transfer-kernels"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.97"
 description = "Exact Bayesian updating, cross-family transfer and predictive evaluation in pure Rust"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/SinisterRob/bayesian-transfer-kernels"
+documentation = "https://docs.rs/bayesian-transfer-kernels"
+readme = "README.md"
 keywords = ["bayesian", "transfer-learning", "statistics", "inference", "probability"]
 categories = ["mathematics", "science"]
 exclude = ["/assets", "/.github"]
