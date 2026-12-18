@@ -121,7 +121,7 @@ impl Law {
         }
         Ok(())
     }
-    fn update(&self, y: &Observation, w: f64) -> Result<Self> {
+    fn apply_weight(&self, y: &Observation, w: f64) -> Result<Self> {
         use Observation::*;
         Ok(match (self, y) {
             (Self::Normal(p), Estimate(x)) => Self::Normal(p.weighted(x, w)?),
@@ -261,7 +261,7 @@ impl Fit {
         history.check(&coords)?;
         let mut law = history.baseline.clone();
         for a in &history.atoms {
-            law = law.update(&a.observation, a.power)?;
+            law = law.weighted(&a.observation, a.power)?;
         }
         Ok(Self {
             coords,
@@ -302,7 +302,7 @@ impl Fit {
                 return Err(Error::Invalid("powered history"));
             }
             terms.push(law.log_predictive(&a.observation)?);
-            law = law.update(&a.observation, 1.)?;
+            law = law.weighted(&a.observation, 1.)?;
         }
         finite(sum(terms))
     }
@@ -447,4 +447,79 @@ fn weighted_duration(t: f64, w: f64) -> Result<f64> {
         return Err(Error::Invalid("negative duration"));
     }
     Ok(t * w)
+}
+
+impl BayesianModel for Law {
+    type Observation = Observation;
+    fn weighted(&self, y: &Observation, w: f64) -> Result<Self> {
+        self.apply_weight(y, unit(w)?)
+    }
+    fn log_evidence(&self, y: &Observation) -> Result<f64> {
+        self.log_predictive(y)
+    }
+}
+
+/// Inputs and result of a checked normalized power analysis. The two fits
+/// retain their histories separately so the target prefix stays identifiable.
+#[derive(Clone, Debug)]
+pub struct DiscountAnalysis {
+    /// Historical observations subject to a common power.
+    pub source: Fit,
+    /// Undiscounted observations used to learn that power.
+    pub target: Fit,
+    /// Disjointness and independence declaration supplied by the caller.
+    pub assumption: String,
+    /// Prior used for the learned power.
+    pub prior: adaptive::DiscountPrior,
+    /// Quadrature policy used in this analysis.
+    pub policy: adaptive::Quadrature,
+    /// Adaptive posterior retaining a mixture over discounts.
+    pub posterior: adaptive::Integrated<Law>,
+}
+
+impl Fit {
+    /// Learn a shared historical discount from independent target evidence.
+    /// Both fits must be replayable from a common baseline with unit powers.
+    pub fn learn_discount(
+        &self,
+        target: &Fit,
+        relationship: Dependence<'_>,
+        prior: adaptive::DiscountPrior,
+        policy: adaptive::Quadrature,
+    ) -> Result<DiscountAnalysis> {
+        let assumption = relationship.require_independent()?.to_owned();
+        let source = self.history()?;
+        let prefix = target.history()?;
+        if source
+            .atoms
+            .iter()
+            .chain(&prefix.atoms)
+            .any(|a| a.power != 1.)
+        {
+            return Err(Error::Invalid("powered history"));
+        }
+        // Reuse the exact pooling checks, including coordinates, baseline and atomic IDs.
+        pool(&[(self, 1.), (target, 1.)], relationship)?;
+        let rows = |h: &History| {
+            h.atoms
+                .iter()
+                .map(|a| a.observation.clone())
+                .collect::<Vec<_>>()
+        };
+        let posterior = adaptive::normalized_power_prior(
+            &source.baseline,
+            &rows(source),
+            &rows(prefix),
+            prior,
+            policy,
+        )?;
+        Ok(DiscountAnalysis {
+            source: self.clone(),
+            target: target.clone(),
+            assumption,
+            prior,
+            policy,
+            posterior,
+        })
+    }
 }

@@ -9,6 +9,17 @@ pub struct Comparison {
     pub transferred: f64,
 }
 impl Comparison {
+    /// Compare two frozen predictive laws on the same outcome and observation design.
+    pub fn score<Y>(
+        baseline: &impl PosteriorPredictive<Outcome = Y>,
+        transferred: &impl PosteriorPredictive<Outcome = Y>,
+        outcome: &Y,
+    ) -> Result<Self> {
+        Ok(Self {
+            baseline: -baseline.log_predictive(outcome)?,
+            transferred: -transferred.log_predictive(outcome)?,
+        })
+    }
     /// Positive values indicate negative transfer.
     pub fn delta(&self) -> f64 {
         self.transferred - self.baseline
@@ -22,10 +33,7 @@ pub fn sequential<M: BayesianModel>(
 ) -> Result<Vec<Comparison>> {
     let mut rows = vec![];
     for y in data {
-        rows.push(Comparison {
-            baseline: LogLoss.loss(&baseline, y)?,
-            transferred: LogLoss.loss(&transferred, y)?,
-        });
+        rows.push(Comparison::score(&baseline, &transferred, y)?);
         baseline = baseline.update(y)?;
         transferred = transferred.update(y)?;
     }

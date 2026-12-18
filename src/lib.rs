@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 #![forbid(unsafe_code)]
 #![deny(missing_docs, clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+pub mod adaptive;
 pub mod conjugate;
 pub mod cross_family;
 pub mod diagnostics;

@@ -4,7 +4,7 @@
 pub enum Error {
     /// Unsupported, truncated, or noncanonical external record.
     Record,
-    /// External record exceeds the published decoding or computation budget.
+    /// Input or computation exceeds the supported resource budget.
     Limit,
     /// Required source observations or baseline are unavailable.
     MissingEvidence,

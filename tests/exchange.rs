@@ -399,3 +399,66 @@ fn censoring_contributes_only_elapsed_time() -> Result<()> {
     );
     roundtrip(&post)
 }
+
+#[test]
+fn learned_discount_respects_partition_identity_and_units() -> Result<()> {
+    use bayesian_transfer_kernels::adaptive::{DiscountPrior, Quadrature};
+    let source = Fit::decode(PULSE, &coords())?;
+    let wait = |id: &str| {
+        Fit::replay(
+            coords(),
+            history(
+                Law::WaitRate(GammaExponential::new(2., 3.)?),
+                vec![Atom::new(id, Observation::Wait(0.5))],
+            ),
+        )
+    };
+    let target = wait("later")?;
+    let learn = |s: &Fit, t: &Fit, d| {
+        s.learn_discount(t, d, DiscountPrior::beta(2., 3.)?, Quadrature::default())
+    };
+    let fit = learn(&source, &target, ASSUME)?;
+    assert_eq!(fit.assumption, REASON);
+    for (law, &a) in fit
+        .posterior
+        .mixture
+        .components()
+        .iter()
+        .zip(&fit.posterior.values)
+    {
+        let Law::CountRate(x) = law else {
+            unreachable!()
+        };
+        close(x.shape(), 3. + 8. * a);
+        close(x.rate(), 3.5 + 4. * a);
+    }
+    let minutes = learn(
+        &source.rescale_time("minute", 60.)?,
+        &target.rescale_time("minute", 60.)?,
+        ASSUME,
+    )?;
+    close(fit.posterior.mean, minutes.posterior.mean);
+    close(
+        fit.posterior.log_evidence,
+        minutes.posterior.log_evidence + 60_f64.ln(),
+    );
+    assert_eq!(
+        learn(&source, &target, Dependence::Unknown).unwrap_err(),
+        Error::Undeclared
+    );
+    assert_eq!(
+        learn(&source, &wait("window-A")?, ASSUME).unwrap_err(),
+        Error::Overlap
+    );
+    let law = Fit::external(coords(), source.law().clone())?;
+    assert_eq!(
+        learn(&law, &target, ASSUME).unwrap_err(),
+        Error::MissingEvidence
+    );
+    let powered = pool(&[(&source, 0.5)], ASSUME)?;
+    assert_eq!(
+        learn(&powered, &target, ASSUME).unwrap_err(),
+        Error::Invalid("powered history")
+    );
+    Ok(())
+}

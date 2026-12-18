@@ -123,7 +123,7 @@ pub fn power_prior<M: BayesianModel>(
         approximate: false,
     })
 }
-fn normalize(mut v: Vec<f64>) -> Result<(Vec<f64>, f64)> {
+pub(crate) fn normalize(mut v: Vec<f64>) -> Result<(Vec<f64>, f64)> {
     let m = finite(v.iter().copied().fold(f64::NEG_INFINITY, f64::max))?;
     let z = sum(v.iter().map(|a| (a - m).exp())).ln();
     for x in &mut v {
@@ -139,6 +139,15 @@ pub struct Mixture<M> {
     logs: Vec<f64>,
 }
 impl<M> Mixture<M> {
+    pub(crate) fn from_logs(components: Vec<M>, logs: Vec<f64>) -> Result<Self> {
+        if components.len() != logs.len() || logs.is_empty() {
+            return Err(Error::Shape);
+        }
+        Ok(Self {
+            components,
+            logs: normalize(logs)?.0,
+        })
+    }
     /// Normalize nonnegative weights and retain all components.
     pub fn new(models: Vec<(f64, M)>) -> Result<Self> {
         let mut components = vec![];
