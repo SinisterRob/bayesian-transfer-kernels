@@ -1,113 +1,159 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/main/assets/banner.svg" />
-  <img src="https://raw.githubusercontent.com/SinisterRob/bayesian-transfer-kernels/main/assets/banner-light.svg" alt="Bayesian transfer kernels" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner.svg" />
+  <img src="assets/banner-light.svg" alt="bayesian-transfer-kernels — Bayesian inference in Rust" width="100%" />
 </picture>
 
-# bayesian-transfer-kernels — Bayesian transfer learning in Rust
+# bayesian-transfer-kernels — Bayesian Transfer Learning in Rust
 
 ## Purpose
 
-How much of a fitted model should carry over to a new problem? `bayesian-transfer-kernels` turns a source posterior into a target prior, updates it with new observations, and measures whether transfer improved prediction.
+`bayesian-transfer-kernels` is a pure-Rust numerical library for transferring probability distributions between statistical models. It implements conjugate Bayesian updates, fixed power priors, robust mixtures, cross-family mappings, empirical Bayes estimation, and multi-fidelity simulation.
 
-The crate implements seven conjugate families, exact mappings between compatible parameter spaces, fixed power priors, robust mixtures and empirical Bayes estimates. Everything runs in safe Rust with **zero runtime or build dependencies**. Bring a posterior from another system or fit it here.
+A source fit can come from another system. Import the posterior to predict under a new observation model, or replay its underlying evidence to discount, combine, or remove historical observations. The [mathematical guide](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/THEORY.md) gives the assumptions behind each operation. The [analytical tests](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/tests/analytical.rs) check worked examples, distribution identities, and independent numerical references.
 
-[Mathematical guide](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/THEORY.md) · [Worked examples](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/examples/README.md) · [References](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/SOURCES.md) · [Numerical limits](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/NUMERICS.md)
+The crate has **zero runtime or build dependencies**, forbids `unsafe` code, and builds for native Rust and WebAssembly. Linear algebra, special functions, and Gaussian process conditioning use pure Rust without external BLAS or LAPACK libraries.
+
+## API Stability
+
+`bayesian-transfer-kernels` is pre-1.0. The [v0.1.0 release](https://github.com/SinisterRob/bayesian-transfer-kernels/releases/tag/v0.1.0) contains the original analytical kernels. The examples below use `main`, which also includes external fit exchange, Dirichlet trees, Gaussian risk comparisons, and multi-fidelity methods. These additions are experimental. If you match every variant of `Error`, update your matches for the new variants. See the [changelog](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/CHANGELOG.md) and [roadmap](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/ROADMAP.md).
+
+## Documentation & Repository
+
+- [Source repository](https://github.com/SinisterRob/bayesian-transfer-kernels) · [Literature and equation references](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/SOURCES.md)
+- [Worked examples](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/examples/README.md) · [Numerical conventions and limits](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/NUMERICS.md)
+- [External fit format and evidence replay](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/EXCHANGE.md) · [Multi-fidelity computation](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/MULTIFIDELITY.md)
+- [Negative transfer and category aggregation](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/RESEARCH_CHECKS.md)
+
+Build the API documentation locally with `cargo doc --locked --no-deps --open`.
 
 ## Installation
 
-Requires Rust 1.97 or later. Add the tagged Git release to Cargo.toml.
+`bayesian-transfer-kernels` requires Rust 1.97 or later and authenticated Git access to this private repository.
+
+```bash
+cargo add bayesian-transfer-kernels --git https://github.com/SinisterRob/bayesian-transfer-kernels.git --branch main
+```
+
+Or add the dependency to `Cargo.toml`.
 
 ```toml
 [dependencies]
-bayesian-transfer-kernels = { git = "https://github.com/SinisterRob/bayesian-transfer-kernels", tag = "v0.1.0" }
+bayesian-transfer-kernels = { git = "https://github.com/SinisterRob/bayesian-transfer-kernels.git", branch = "main" }
 ```
 
-## Getting started
+For reproducible analyses, replace `branch = "main"` with `rev` set to the full commit SHA used for the analysis.
 
-### How far can the target move?
+## Getting Started
 
-A source fit estimates a mean of 100 with standard deviation 5. The new measurement is 140 with standard deviation 20. Allow a separate standard deviation of 10 for differences between domains. All three inputs below use **variances**.
+### Gaussian Transfer & Precision Weighting
+
+A source estimate has mean 100 and standard deviation 5. Allow an independent standard deviation of 10 for the change of domain, then observe a target estimate of 140 with standard deviation 20. Both `Normal::new` and `Commensurate` take **variances**.
 
 ```rust
 use bayesian_transfer_kernels::prelude::*;
 
-let source = Normal::new(100., 25.)?;
-let prior = Commensurate(100.).transfer(&source)?.prior;
-let measurement = Normal::new(140., 400.)?;
-let fit = blend(prior, measurement)?;
+fn main() -> Result<()> {
+    let source = Normal::new(100.0, 25.0)?;
+    let prior = Commensurate(100.0).transfer(&source)?.prior;
+    let target = Normal::new(140.0, 400.0)?;
+    let fit = blend(prior, target)?;
 
-assert!((fit.prior.mean() - 109.52380952).abs() < 1e-8);
-assert!((fit.weights[1] - 5. / 21.).abs() < 1e-12);
-# Ok::<(), Error>(())
+    assert_eq!(prior.variance(), 125.0);
+    assert!((fit.prior.mean() - 109.52380952).abs() < 1e-8);
+    assert!((fit.weights[1] - 5.0 / 21.0).abs() < 1e-12);
+    Ok(())
+}
 ```
 
+The [Gaussian example](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/examples/gaussian.rs) varies the domain difference while keeping both measurements fixed.
+
 | Domain difference SD | Source weight | Target weight | Posterior mean |
-|---:|---:|---:|---:|
+| ---: | ---: | ---: | ---: |
 | 0 | 94.1% | 5.9% | 102.35 |
 | 5 | 88.9% | 11.1% | 104.44 |
 | 10 | 76.2% | 23.8% | 109.52 |
 | 20 | 48.5% | 51.5% | 120.61 |
 | 50 | 13.7% | 86.3% | 134.53 |
 
-### Can counts inform waiting times?
+### Poisson Counts & Exponential Waiting Times
 
-Suppose one experiment records event counts and another records intervals. If both observe the same homogeneous Poisson process over disjoint windows in the same time unit, the two likelihoods share a rate.
+Counts and waiting times share a rate under a homogeneous Poisson process. Use disjoint observation windows and a common time unit. The Gamma parameters below are shape and rate.
 
 ```rust
 use bayesian_transfer_kernels::prelude::*;
 
-let counts = GammaPoisson::new(2., 3.)?
-    .update(&Count { events: 4, exposure: 2. })?;
-let times = SharedRate.transfer(&counts)?.prior;
-let learned = times.batch(&[0.25, 0.75])?;
+fn main() -> Result<()> {
+    let counts = GammaPoisson::new(2.0, 3.0)?
+        .update(&Count { events: 4, exposure: 2.0 })?;
+    let waits = SharedRate.transfer(&counts)?.prior;
+    let posterior = waits.batch(&[0.25, 0.75])?;
 
-assert_eq!(learned, GammaExponential::new(8., 6.)?);
-# Ok::<(), Error>(())
+    assert_eq!(posterior, GammaExponential::new(8.0, 6.0)?);
+    let next = SharedRate.transfer(&posterior)?.prior;
+    let (mean, variance) = next.count_moments(1.0)?;
+    assert!((mean - 4.0 / 3.0).abs() < 1e-12);
+    assert!(variance > mean);
+    Ok(())
+}
 ```
 
-### When does borrowing hurt?
+The [replay example](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/examples/replay.rs) starts from a [Python-generated fit](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/tests/fixtures/independent.py), adds three waiting times, and removes the original count window to recover a target-only comparison.
 
-Run `cargo run --example conflict`. It scores five observations before each update. Smaller cumulative negative log predictive density is better.
+### Multi-Fidelity Gaussian Process Prediction
 
-| Synthetic target shift | Target only | Full transfer | Discounted | Robust mixture |
-|---:|---:|---:|---:|---:|
-| 0 | 8.869 | **5.966** | 7.366 | 6.065 |
-| 8 | **9.185** | 111.601 | 13.751 | 11.488 |
-
-Under the larger shift the robust model quickly abandons its source component. It still pays for its poor initial prediction. These deterministic examples illustrate a failure mode and provide no general performance guarantee.
-
-## Development branch
-
-The working tree adds [external fit exchange](docs/EXCHANGE.md), evidence replay and [two research checks](docs/RESEARCH_CHECKS.md). These APIs are experimental and are unavailable in the v0.1.0 tag. From this checkout run `cargo run --example replay` or `cargo run --release --example risk_surface`.
-
-### Multi-fidelity computation
-
-Use a cheap solver to help predict an expensive response, or to reduce sampling error in an estimate of its mean. The [multi-fidelity guide](docs/MULTIFIDELITY.md) covers co-kriging, control variates, multilevel sampling and their failure modes. These APIs are in development.
+For a cheap response L and a reference response H, the model uses H = offset + ρL + D, where D is an independent Gaussian process for the discrepancy. Knowing L exactly still leaves uncertainty in D.
 
 ```rust
+use bayesian_transfer_kernels::error::Result;
 use bayesian_transfer_kernels::multifidelity::{Autoregressive, Fidelity, Rbf, Run, Site};
 
-let model = Autoregressive {
-    low: Rbf::new(1., 0.25)?,
-    discrepancy: Rbf::new(0.5, 0.6)?,
-    rho: 2.,
-    offset: 0.5,
-};
-let site = Site { x: &[0.3], fidelity: Fidelity::Low };
-let fit = model.condition(&[Run { site, value: 3., noise: 0. }])?;
-let prediction = fit.predict(Site { fidelity: Fidelity::High, ..site })?;
-assert!((prediction.mean - 6.5).abs() < 1e-12);
-// Knowing the cheap output exactly still leaves uncertainty in the discrepancy.
-assert!((prediction.variance - 0.5).abs() < 1e-12);
-# Ok::<(), bayesian_transfer_kernels::error::Error>(())
+fn main() -> Result<()> {
+    let model = Autoregressive {
+        low: Rbf::new(1.0, 0.25)?,
+        discrepancy: Rbf::new(0.5, 0.6)?,
+        rho: 2.0,
+        offset: 0.5,
+    };
+    let low = Site { x: &[0.3], fidelity: Fidelity::Low };
+    let high = Site { fidelity: Fidelity::High, ..low };
+    let fit = model.condition(&[Run { site: low, value: 3.0, noise: 0.0 }])?;
+    let forecast = fit.predict(high)?;
+
+    assert!((forecast.mean - 6.5).abs() < 1e-12);
+    assert!((forecast.variance - 0.5).abs() < 1e-12);
+    Ok(())
+}
 ```
 
-Run `cargo run --release --example cokriging` to compare held-out predictions, or `cargo run --release --example multifidelity` to compare estimates at equal solver-step cost.
+The [co-kriging example](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/examples/cokriging.rs) compares predictions on 100 held-out inputs. The [Monte Carlo example](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/examples/multifidelity.rs) compares sampling designs under the same solver-step budget, including pilot runs.
 
-## Models
+## Where to start in the source
 
-| Rust type | Input | Predictive law |
-|---|---|---|
+| Task | Entry point |
+| --- | --- |
+| Fit a conjugate model or evaluate joint log evidence | [`BayesianModel`](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/src/conjugate.rs) |
+| Transform a posterior or combine historical likelihoods | [`TransferOperator`, `power_prior`, `Mixture`](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/src/transfer.rs) |
+| Import evidence, pool disjoint observations, or remove a source | [`Fit`, `pool`](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/src/exchange/mod.rs) |
+| Condition a two-level Gaussian process or compare observations by variance reduction per unit cost | [`Autoregressive`, `CoKriging`](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/src/multifidelity/surrogate.rs) |
+| Allocate a simulation budget | [`Pilot`, `multilevel`, `allocate_levels`](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/src/multifidelity/sampling.rs) |
+
+## Modules
+
+| Module | Scope |
+| --- | --- |
+| `distributions`, `conjugate` | Validated parameter laws, streaming and batch updates, posterior moments, and log evidence |
+| `transfer` | Identity, commensurate and affine Gaussian maps, fixed likelihood powers, and evidence-weighted mixtures |
+| `cross_family` | Shared rates, category grouping and refinement, Dirichlet trees, scalar projections, and Student t marginalization |
+| `exchange` | Versioned binary records, ordered coordinates, replay, duplicate evidence detection, and time-unit conversion |
+| `hierarchical` | Method-of-moments population priors for Normal means and Poisson intensities |
+| `multifidelity` | Co-kriging, variance reduction per unit cost, control variates, and multilevel Monte Carlo |
+| `predictive`, `scoring`, `diagnostics` | Predictive mass and density, log loss, CRPS, calibration, sequential scoring, and leave-one-task-out comparisons |
+
+<details>
+<summary>Conjugate families and predictive distributions</summary>
+
+| Rust type | Observation | Posterior predictive law |
+| --- | --- | --- |
 | `Normal` | Estimate with known noise variance | Normal |
 | `NormalInverseGamma` | Scalar | Student t |
 | `BetaBinomial` | Successes and total trials | Beta-binomial |
@@ -116,33 +162,74 @@ Run `cargo run --release --example cokriging` to compare held-out predictions, o
 | `DirichletMultinomial` | Counts by category | Dirichlet-multinomial |
 | `NormalInverseWishart` | Vector | Multivariate Student t |
 
-## Where to start
+</details>
 
-| Module | Use |
-|---|---|
-| `distributions`, `conjugate` | Validate a distribution and update it with independent evidence |
-| `transfer` | Reuse, discount, transform or average models |
-| `multifidelity` | Condition two correlated simulators, value an additional run and allocate simulations across resolutions |
-| `cross_family` | Transfer rates, aggregate and allocate categories, project vectors or integrate out variance |
-| `hierarchical` | Fit population priors from independent experiments by moments |
-| `predictive`, `scoring`, `diagnostics` | Score predictions, test calibration and compare held-out risks |
+## Performance
 
-## Testing and performance
+Single-threaded release Criterion medians on an Intel Core i9-14900K (Linux x86-64, Rust 1.100.1). Conditioning and prediction are measured separately. See the [benchmark protocol](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/benches/BASELINE.md) for run settings.
 
-```sh
+<p align="center">
+  <img src="assets/benchmarks.svg" alt="Median latency of six Bayesian transfer kernels on a logarithmic scale" width="100%" />
+</p>
+
+<details>
+<summary>Full benchmark table (6 kernels)</summary>
+
+| Kernel | Median (i9-14900K) | Domain |
+| --- | ---: | --- |
+| Count-to-waiting transfer and update | 2.19 ns | Cross-family |
+| Gaussian posterior update | 13.43 ns | Inference |
+| Two-component mixture update | 40.13 ns | Borrowing |
+| Co-kriging prediction, 48 runs | 1.78 µs | Multi-fidelity |
+| Control variate fit, 1,024 pairs | 9.44 µs | Monte Carlo |
+| Co-kriging conditioning, 48 runs | 42.98 µs | Multi-fidelity |
+
+</details>
+
+## Verification & Determinism
+
+The [analytical suite](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/tests/analytical.rs) checks posterior identities and independent numerical references. The [exchange suite](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/tests/exchange.rs) checks replay, unit conversion, malformed inputs, and overlapping evidence. The [multi-fidelity suite](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/tests/multifidelity.rs) compares Gaussian predictions with a high-precision matrix calculation and verifies budget allocations against exhaustive small cases.
+
+The examples use fixed inputs or reproducible sequences. Compare floating-point results across platforms within the tolerances in the tests.
+
+The [conflict example](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/examples/conflict.rs) scores each observation before updating. Lower cumulative negative log predictive density is better.
+
+| Synthetic target shift | Target only | Full transfer | Discounted | Robust mixture |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 8.869 | **5.966** | 7.366 | 6.065 |
+| 8 | **9.185** | 111.601 | 13.751 | 11.488 |
+
+Under the larger shift, the mixture reduces its weight on the source after seeing the new data. The target-only model still wins by 2.303 nats over the sequence.
+
+## Running the Tests
+
+```bash
 cargo test --locked --all-targets
 cargo test --locked --doc
-cargo run --locked --example population
+cargo run --locked --example replay
+cargo run --locked --release --example risk_surface
 cargo bench --locked --bench transfer
-cargo tree --locked --edges normal,build
 ```
 
-The library builds for `wasm32-unknown-unknown`. Benchmarks, property tests and independent distribution checks use development-only crates. See the [benchmark baseline](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/benches/BASELINE.md).
+## WebAssembly
 
-## API stability and contributions
+```bash
+rustup target add wasm32-unknown-unknown
+cargo build --locked --lib --target wasm32-unknown-unknown
+```
 
-v0.1.0 is an initial research release. Public signatures may evolve before 1.0. See the [roadmap](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/ROADMAP.md). New operators should document the shared quantity, units, independence assumptions, exactness and a test against a worked example.
+The [CI workflow](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/.github/workflows/ci.yml) runs the external fit replay, co-kriging, and Monte Carlo examples in WebAssembly under Node.js.
+
+## Modeling Assumptions
+
+A fitted posterior alone cannot establish which observations produced it. Checked pooling requires replayable evidence, matching baselines, and an explicit declaration of disjointness and conditional independence. Stable observation IDs detect repeated records. The caller must identify overlaps hidden by different IDs.
+
+The Gaussian process model conditions on supplied hyperparameters. The Monte Carlo standard errors measure sampling variation around the chosen reference model. See [numerical limits](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/NUMERICS.md) and [multi-fidelity validation](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/docs/MULTIFIDELITY.md) before interpreting either result.
 
 ## License
 
-MIT OR Apache-2.0, at your option.
+Dual-licensed under [MIT](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/LICENSE-MIT) or [Apache-2.0](https://github.com/SinisterRob/bayesian-transfer-kernels/blob/main/LICENSE-APACHE), at your option.
+
+## Contributions
+
+Use [GitHub issues](https://github.com/SinisterRob/bayesian-transfer-kernels/issues) for bug reports, numerical parity checks, and feature requests. For numerical discrepancies, include a minimal synthetic input, the expected result, and the reference calculation.

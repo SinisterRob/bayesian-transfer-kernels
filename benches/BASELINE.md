@@ -19,3 +19,13 @@ The same command on Linux x86-64 with Rust 1.100.1 produced the following estima
 | Condition on 48 runs, two fidelities | 28.42 µs |
 | One reference prediction from the conditioned model | 1.63 µs |
 | Fit a control coefficient on 1,024 pairs | 8.65 µs |
+
+## README benchmark protocol
+
+The [performance chart](../README.md#performance) reports Criterion median latencies from a separate run on an Intel Core i9-14900K with Linux x86-64 and Rust 1.100.1. The process ran on logical CPU 8 with 60 samples per kernel. The earlier tables above retain the original 30-sample estimates.
+
+```bash
+taskset -c 8 cargo bench --locked --bench transfer -- --warm-up-time 1 --measurement-time 3 --sample-size 60
+```
+
+Choose an available logical CPU on your host. Read `median.point_estimate` in nanoseconds from each `target/criterion/<kernel>/new/estimates.json`. The chart and table round each median to two decimal places in the displayed unit.

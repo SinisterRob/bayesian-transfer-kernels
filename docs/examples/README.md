@@ -1,4 +1,4 @@
-# Six experiments
+# Worked Examples
 
 Run each from the repository root with `cargo run --example NAME`.
 
@@ -10,5 +10,9 @@ Run each from the repository root with `cargo run --example NAME`.
 | [affine](../../examples/affine.rs) | The first target coordinate is X₁ + 2X₂ + 1 plus noise. Its variance is 4 + 4×9 + 4×1 + 1 = 45. |
 | [conflict](../../examples/conflict.rs) | Compare target-only, full, 2% historical power and a 90% informative mixture. Change the target shift to see when borrowing becomes harmful. |
 | [population](../../examples/population.rs) | Exclude each task, estimate a population prior from the other four, then reveal three measurements in order. Positive loss differences mark harmful transfer. |
+| [replay](../../examples/replay.rs) | Import a count fit, add three waits, and remove the original evidence to compare held-out scores. |
+| [risk_surface](../../examples/risk_surface.rs) | Integrate the mixture loss on two grids. Look for shifts where borrowing hurts even after the source weight falls. |
+| [cokriging](../../examples/cokriging.rs) | Compare a two-level Gaussian process against a model trained on the reference runs alone. |
+| [multifidelity](../../examples/multifidelity.rs) | Compare estimates of the mean response of a 128-step Euler solver under a fixed computational budget. |
 
 All inputs are synthetic. The illustrative powers and mixture probabilities are fixed before evaluating the targets.
