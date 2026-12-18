@@ -5,14 +5,16 @@ The API is pre-1.0. Only the first milestone has shipped in this codebase.
 | Milestone | Research direction |
 |---|---|
 | 0.1 | Conjugate families, explicit parameter maps, fixed powers, mixtures and prediction diagnostics |
-| 0.2 | Fully Bayesian hierarchical borrowing and learned commensurability |
-| 0.3 | Random effects, normalized power priors and meta-analytic prediction |
-| 0.4 | Multitask priors, latent factors and learned task covariance |
-| 0.5 | Multi-output Gaussian processes and multi-fidelity kernels |
-| 0.6 | Covariate shift, density ratios and domain adaptation |
-| 0.7 | Meta-learning, task populations and hyperposteriors |
-| 0.8 | Nonlinear operators, quadrature, simulation and approximate inference |
-| 0.9 | Shared mechanisms, operator composition and decision-theoretic selection |
+| 0.2 | External laws, independent replay and checked historical reuse |
+| 0.3 | Random effects and integrated uncertainty in hierarchical borrowing |
+| 0.4 | Held-out task comparisons and calibration across shifts |
+| 0.5 | Typed execution plans and incremental recomputation |
+| 0.6 | Joint Gaussian representations and dependence sensitivity |
+| 0.7 | Numerical integration, sampling and explicit error reporting |
+| 0.8 | Estimation and validation of maps from noisy paired observations |
+| 0.9 | Migration testing and compatibility review |
 | 1.0 | API stabilization, numerical audit and reproducibility benchmarks |
 
 Each milestone should retain paired target-only comparisons and make approximations explicit.
+
+Longer-term research includes normalized power priors, multitask models, Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.

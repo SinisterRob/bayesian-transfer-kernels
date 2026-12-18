@@ -2,6 +2,20 @@
 /// Input and numerical failures.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Error {
+    /// Unsupported, truncated, or noncanonical external record.
+    Record,
+    /// External record exceeds the published decoding or computation budget.
+    Limit,
+    /// Required source observations or baseline are unavailable.
+    MissingEvidence,
+    /// Evidence identity occurs more than once.
+    Overlap,
+    /// Conditional independence and disjointness were not declared.
+    Undeclared,
+    /// Incompatible baseline, coordinates, ordering, or likelihood.
+    Incompatible,
+    /// Reconstructed law disagrees with the supplied posterior.
+    ReplayMismatch,
     /// A parameter is outside its mathematical support.
     Invalid(&'static str),
     /// Incompatible dimensions.

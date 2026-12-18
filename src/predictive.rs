@@ -57,3 +57,19 @@ impl NormalInverseWishart {
             .collect()
     }
 }
+
+impl GammaExponential {
+    /// Log probability of waiting at least this long. Evaluates the tail directly.
+    pub fn log_survival(&self, time: f64) -> Result<f64> {
+        if finite(time)? < 0. {
+            return Err(Error::Invalid("negative duration"));
+        }
+        let ratio = time / self.rate;
+        let log_ratio = if ratio.is_finite() {
+            ratio.ln_1p()
+        } else {
+            time.ln() - self.rate.ln()
+        };
+        finite(-self.shape * log_ratio)
+    }
+}

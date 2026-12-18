@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Import validated laws and replay disjoint evidence with a common baseline, fixed powers and explicit rate units.
+- Preserve conditional allocations after coarse category observations with `DirichletTree`.
+- Compare Gaussian prediction rules using `GaussianRisk` and a synthetic mixture integration example.
+- The error enum has new variants. Downstream exhaustive matches need updating.
+
 ## 0.1.0
 
 Initial release with seven conjugate models, typed transfer operators, cross-family maps, robust mixtures, empirical Bayes estimates and predictive loss comparisons. Includes six synthetic examples, analytical tests and Criterion benchmarks.

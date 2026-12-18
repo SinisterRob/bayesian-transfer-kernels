@@ -80,3 +80,61 @@ pub fn calibration(p: Normal, y: f64, level: f64) -> Result<Calibration> {
 pub fn effective_observations(p: Normal, noise: f64) -> Result<f64> {
     finite(pos(noise)? / p.variance)
 }
+
+/// Expected log loss of a Gaussian forecast after a fixed number of observations.
+/// All observations, including the future outcome, independently have the same
+/// unknown mean and known noise variance. Shift is measured from the prior mean.
+#[derive(Debug, Clone, Copy)]
+pub struct GaussianRisk {
+    centered: f64,
+    penalty: f64,
+    n: u32,
+    noise: f64,
+}
+impl GaussianRisk {
+    /// Construct the risk curve for a fixed Gaussian prior. Zero observations are allowed.
+    pub fn new(prior_variance: f64, noise: f64, n: u32) -> Result<Self> {
+        let v = pos(prior_variance)?;
+        pos(noise)?;
+        let (source, target, posterior) = if n == 0 {
+            (1., 0., v)
+        } else {
+            let r = pos(noise / f64::from(n))?;
+            let scale = v.max(r);
+            let denom = v / scale + r / scale;
+            (r / scale / denom, v / scale / denom, v.min(r) / denom)
+        };
+        let predictive = pos(noise + posterior)?;
+        let sampling = if n == 0 {
+            0.
+        } else {
+            target.powi(2) * (noise / f64::from(n))
+        };
+        let centered =
+            finite(0.5 * (LOG_TAU + predictive.ln() + noise / predictive + sampling / predictive))?;
+        let penalty = pos(0.5 * (source / predictive.sqrt()).powi(2))?;
+        Ok(Self {
+            centered,
+            penalty,
+            n,
+            noise,
+        })
+    }
+    /// Expected negative log predictive density in nats.
+    pub fn loss(self, shift: f64) -> Result<f64> {
+        finite(self.centered + self.penalty * finite(shift)? * shift)
+    }
+    /// Unique positive crossing with a comparator centered at the same prior mean.
+    /// None means no isolated positive crossing. Noise and prefix length must match.
+    pub fn crossing(self, other: Self) -> Result<Option<f64>> {
+        if self.n != other.n || self.noise != other.noise {
+            return Err(Error::Incompatible);
+        }
+        let a = other.centered - self.centered;
+        let b = self.penalty - other.penalty;
+        if a == 0. || b == 0. || a.signum() != b.signum() {
+            return Ok(None);
+        }
+        Ok(Some(pos(a.abs().sqrt() / b.abs().sqrt())?))
+    }
+}

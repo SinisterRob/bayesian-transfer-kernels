@@ -6,6 +6,7 @@ pub mod cross_family;
 pub mod diagnostics;
 pub mod distributions;
 pub mod error;
+pub mod exchange;
 pub mod hierarchical;
 mod numerics;
 pub mod predictive;

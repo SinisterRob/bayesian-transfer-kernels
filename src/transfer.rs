@@ -110,6 +110,9 @@ pub fn power_prior<M: BayesianModel>(
     let mut weights = vec![];
     for h in sources {
         weights.push(unit(h.power)?);
+        if h.power == 0. {
+            continue;
+        }
         for y in h.data {
             prior = prior.weighted(y, h.power)?;
         }

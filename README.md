@@ -76,6 +76,10 @@ Run `cargo run --example conflict`. It scores five observations before each upda
 
 Under the larger shift the robust model quickly abandons its source component. It still pays for its poor initial prediction. These deterministic examples illustrate a failure mode and provide no general performance guarantee.
 
+## Development branch
+
+The working tree adds [external fit exchange](docs/EXCHANGE.md), evidence replay and [two research checks](docs/RESEARCH_CHECKS.md). These APIs are experimental and are unavailable in the v0.1.0 tag. From this checkout run `cargo run --example replay` or `cargo run --release --example risk_surface`.
+
 ## Models
 
 | Rust type | Input | Predictive law |
