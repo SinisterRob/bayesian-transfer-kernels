@@ -61,6 +61,23 @@ fn eliminate(root: &mut [f64], d: usize, m: usize) -> Result<()> {
 }
 
 impl Gaussian {
+    /// Standard deviation of a linear functional, excluding measurement noise.
+    pub fn projected_sd(&self, x: &[f64]) -> Result<f64> {
+        let d = self.mean.len();
+        if x.len() != d {
+            return Err(Error::Shape);
+        }
+        if d > MAX_DIM {
+            return Err(Error::Limit);
+        }
+        let l = factor(&self.cov, d, true)?;
+        let mut sd = 0_f64;
+        for j in 0..d {
+            sd = sd.hypot(finite(sum((j..d).map(|i| x[i] * l[i * d + j])))?);
+        }
+        finite(sd)
+    }
+
     /// Marginal law in the requested order. Coordinates are zero-based and unique.
     pub fn marginal(&self, indices: &[usize]) -> Result<Self> {
         let n = self.mean.len();

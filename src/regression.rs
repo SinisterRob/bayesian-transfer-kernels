@@ -78,13 +78,7 @@ impl Gaussian {
     }
     /// Observation distribution including independent measurement noise.
     pub fn predict_linear(&self, x: &[f64], variance: f64) -> Result<Normal> {
-        let d = self.mean.len();
-        check_dim(d)?;
-        if x.len() != d {
-            return Err(Error::Shape);
-        }
-        let l = factor(&self.cov, d, true)?;
-        let v = sum((0..d).map(|j| sum((j..d).map(|i| x[i] * l[i * d + j])).powi(2)));
+        let v = self.projected_sd(x)?.powi(2);
         Normal::new(dot(x, &self.mean), pos(variance)? + v)
     }
 }

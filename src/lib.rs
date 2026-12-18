@@ -8,6 +8,7 @@ pub mod diagnostics;
 pub mod distributions;
 pub mod error;
 pub mod exchange;
+pub mod fusion;
 pub mod gaussian;
 pub mod hierarchical;
 pub mod multifidelity;
