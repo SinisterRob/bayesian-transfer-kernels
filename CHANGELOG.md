@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add two-level Gaussian process prediction, joint uncertainty and per-cost variance reduction.
+- Add control-variate planning, multilevel estimation and synthetic cross-target checks.
 - Import validated laws and replay disjoint evidence with a common baseline, fixed powers and explicit rate units.
 - Preserve conditional allocations after coarse category observations with `DirichletTree`.
 - Compare Gaussian prediction rules using `GaussianRisk` and a synthetic mixture integration example.

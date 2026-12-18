@@ -105,11 +105,15 @@ pub(crate) fn factor(a: &[f64], n: usize, allow_singular: bool) -> Result<Vec<f6
     }
     Ok(l)
 }
-pub(crate) fn quadratic(l: &[f64], mut v: Vec<f64>) -> Result<f64> {
+pub(crate) fn solve_lower(l: &[f64], v: &mut [f64]) -> Result<()> {
     let n = v.len();
     for i in 0..n {
         v[i] = finite((v[i] - dot(&l[i * n..i * n + i], &v[..i])) / l[i * n + i])?;
     }
+    Ok(())
+}
+pub(crate) fn quadratic(l: &[f64], mut v: Vec<f64>) -> Result<f64> {
+    solve_lower(l, &mut v)?;
     finite(dot(&v, &v))
 }
 pub(crate) fn logdet(l: &[f64], n: usize) -> f64 {

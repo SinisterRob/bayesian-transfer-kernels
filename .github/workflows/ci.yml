@@ -15,12 +15,14 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       - run: rustup target add wasm32-unknown-unknown
       - run: cargo build --locked --lib --target wasm32-unknown-unknown
-      - name: Verify a Python-generated fit on WebAssembly
+      - name: Run external replay and multi-fidelity checks on WebAssembly
         run: |
           python3 tests/fixtures/independent.py
           git diff --exit-code -- tests/fixtures/pulse.btkf
-          rustc --edition 2024 --target wasm32-unknown-unknown --extern bayesian_transfer_kernels=target/wasm32-unknown-unknown/debug/libbayesian_transfer_kernels.rlib examples/replay.rs -o target/replay.wasm
-          node -e "const m=new WebAssembly.Module(require('node:fs').readFileSync('target/replay.wasm')); process.exitCode=new WebAssembly.Instance(m).exports.main(0,0);"
+          for name in replay cokriging multifidelity; do
+            rustc --edition 2024 --target wasm32-unknown-unknown --extern bayesian_transfer_kernels=target/wasm32-unknown-unknown/debug/libbayesian_transfer_kernels.rlib "examples/$name.rs" -o "target/$name.wasm"
+            node -e "const m=new WebAssembly.Module(require('node:fs').readFileSync(process.argv[1])); process.exitCode=new WebAssembly.Instance(m).exports.main(0,0);" "target/$name.wasm"
+          done
       - run: test "$(cargo tree --locked --edges normal,build --target all --prefix none | wc -l)" -eq 1
       - run: cargo package --locked
   tests:

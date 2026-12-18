@@ -1,6 +1,6 @@
 # Research roadmap
 
-The API is pre-1.0. Only the first milestone has shipped in this codebase.
+The API is pre-1.0. Only the first milestone has shipped. The working tree includes an experimental [multi-fidelity module](MULTIFIDELITY.md) with fixed model parameters. Learning those parameters from noisy pairs remains future work.
 
 | Milestone | Research direction |
 |---|---|
@@ -17,4 +17,4 @@ The API is pre-1.0. Only the first milestone has shipped in this codebase.
 
 Each milestone should retain paired target-only comparisons and make approximations explicit.
 
-Longer-term research includes normalized power priors, multitask models, Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.
+Longer-term research includes normalized power priors, multitask models, more general Gaussian processes, domain adaptation and meta-learning. These topics can proceed independently of stabilization.

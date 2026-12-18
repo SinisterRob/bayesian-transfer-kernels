@@ -80,6 +80,30 @@ Under the larger shift the robust model quickly abandons its source component. I
 
 The working tree adds [external fit exchange](docs/EXCHANGE.md), evidence replay and [two research checks](docs/RESEARCH_CHECKS.md). These APIs are experimental and are unavailable in the v0.1.0 tag. From this checkout run `cargo run --example replay` or `cargo run --release --example risk_surface`.
 
+### Multi-fidelity computation
+
+Use a cheap solver to help predict an expensive response, or to reduce sampling error in an estimate of its mean. The [multi-fidelity guide](docs/MULTIFIDELITY.md) covers co-kriging, control variates, multilevel sampling and their failure modes. These APIs are in development.
+
+```rust
+use bayesian_transfer_kernels::multifidelity::{Autoregressive, Fidelity, Rbf, Run, Site};
+
+let model = Autoregressive {
+    low: Rbf::new(1., 0.25)?,
+    discrepancy: Rbf::new(0.5, 0.6)?,
+    rho: 2.,
+    offset: 0.5,
+};
+let site = Site { x: &[0.3], fidelity: Fidelity::Low };
+let fit = model.condition(&[Run { site, value: 3., noise: 0. }])?;
+let prediction = fit.predict(Site { fidelity: Fidelity::High, ..site })?;
+assert!((prediction.mean - 6.5).abs() < 1e-12);
+// Knowing the cheap output exactly still leaves uncertainty in the discrepancy.
+assert!((prediction.variance - 0.5).abs() < 1e-12);
+# Ok::<(), bayesian_transfer_kernels::error::Error>(())
+```
+
+Run `cargo run --release --example cokriging` to compare held-out predictions, or `cargo run --release --example multifidelity` to compare estimates at equal solver-step cost.
+
 ## Models
 
 | Rust type | Input | Predictive law |
@@ -98,6 +122,7 @@ The working tree adds [external fit exchange](docs/EXCHANGE.md), evidence replay
 |---|---|
 | `distributions`, `conjugate` | Validate a distribution and update it with independent evidence |
 | `transfer` | Reuse, discount, transform or average models |
+| `multifidelity` | Condition two correlated simulators, value an additional run and allocate simulations across resolutions |
 | `cross_family` | Transfer rates, aggregate and allocate categories, project vectors or integrate out variance |
 | `hierarchical` | Fit population priors from independent experiments by moments |
 | `predictive`, `scoring`, `diagnostics` | Score predictions, test calibration and compare held-out risks |

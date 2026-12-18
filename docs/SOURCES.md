@@ -12,3 +12,5 @@
 | [NIST DLMF §5.11](https://dlmf.nist.gov/5.11) | Stirling series for log Gamma and log Gamma differences |
 
 The [mathematical guide](THEORY.md) states the specific assumptions and reductions used here. The examples use synthetic inputs. The references motivate the methods and do not constitute validation of this implementation.
+
+See [multi-fidelity computation](MULTIFIDELITY.md#references-and-verification) for the Gaussian process, control-variate and multilevel sampling references.

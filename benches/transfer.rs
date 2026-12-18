@@ -1,3 +1,6 @@
+use bayesian_transfer_kernels::multifidelity::{
+    Autoregressive, Fidelity, Pair, Pilot, Rbf, Run, Site,
+};
 use bayesian_transfer_kernels::prelude::*;
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::hint::black_box;
@@ -23,5 +26,54 @@ fn benches(c: &mut Criterion) {
         })
     });
 }
-criterion_group!(kernels, benches);
+
+fn multifidelity(c: &mut Criterion) {
+    let locations: Vec<_> = (0..48).map(|i| [f64::from(i) / 48.]).collect();
+    let runs: Vec<_> = locations
+        .iter()
+        .enumerate()
+        .map(|(i, x)| Run {
+            site: Site {
+                x,
+                fidelity: if i % 4 == 0 {
+                    Fidelity::High
+                } else {
+                    Fidelity::Low
+                },
+            },
+            value: (6. * x[0]).sin(),
+            noise: 0.001,
+        })
+        .collect();
+    let model = Autoregressive {
+        low: Rbf::new(1., 0.2).unwrap(),
+        discrepancy: Rbf::new(0.25, 0.3).unwrap(),
+        rho: 1.2,
+        offset: 0.,
+    };
+    c.bench_function("cokriging_condition_48", |b| {
+        b.iter(|| model.condition(black_box(&runs)).unwrap())
+    });
+    let fit = model.condition(&runs).unwrap();
+    let query = Site {
+        x: &[0.321],
+        fidelity: Fidelity::High,
+    };
+    c.bench_function("cokriging_predict_48", |b| {
+        b.iter(|| fit.predict(black_box(query)).unwrap())
+    });
+    let pairs: Vec<_> = (0..1024)
+        .map(|i| {
+            let low = f64::from(i) / 1024.;
+            Pair {
+                low,
+                high: low.powi(2),
+            }
+        })
+        .collect();
+    c.bench_function("control_fit_1024", |b| {
+        b.iter(|| Pilot::fit(black_box(&pairs)).unwrap())
+    });
+}
+criterion_group!(kernels, benches, multifidelity);
 criterion_main!(kernels);

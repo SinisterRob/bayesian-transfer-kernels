@@ -8,6 +8,7 @@ pub mod distributions;
 pub mod error;
 pub mod exchange;
 pub mod hierarchical;
+pub mod multifidelity;
 mod numerics;
 pub mod predictive;
 pub mod scoring;
