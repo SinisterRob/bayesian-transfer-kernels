@@ -87,7 +87,8 @@ impl PowerModel for exchange::Law {
         match self {
             Self::Categories(model) => model.work_per_row(),
             Self::VectorScale(model) => model.work_per_row(),
-            Self::Vector(_) | Self::Student(_) => usize::MAX,
+            Self::Vector(model) => model.work_per_row(),
+            Self::Student(_) => usize::MAX,
             _ => 1,
         }
     }

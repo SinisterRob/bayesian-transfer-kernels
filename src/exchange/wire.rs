@@ -99,6 +99,11 @@ impl Writer {
                     self.integer(k)
                 }
             }
+            Observation::Linear(row) => {
+                self.text("linear:variance");
+                self.floats(row.features());
+                self.floats(&[row.response(), row.variance()]);
+            }
             Observation::Vector(x) => {
                 self.text("vector");
                 self.floats(x)
@@ -186,6 +191,11 @@ impl<'a> Reader<'a> {
             "histogram" => {
                 Observation::Histogram((0..d).map(|_| self.integer()).collect::<Result<_>>()?)
             }
+            "linear:variance" => Observation::Linear(regression::RegressionRow::new(
+                self.floats(d)?,
+                self.float()?,
+                self.float()?,
+            )?),
             "vector" => Observation::Vector(self.floats(d)?),
             _ => return Err(Error::Record),
         };

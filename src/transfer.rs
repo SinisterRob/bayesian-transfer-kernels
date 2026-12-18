@@ -59,6 +59,7 @@ pub fn blend(s: Normal, target: Normal) -> Result<TransferResult<Normal>> {
     })
 }
 /// Affine Gaussian map with independent noise. Matrices use row-major storage.
+#[derive(Clone, Debug)]
 pub struct Affine {
     /// Target-by-source linear map.
     pub a: Vec<f64>,

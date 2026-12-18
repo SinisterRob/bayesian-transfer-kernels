@@ -11,7 +11,7 @@ const MAX_ROWS: usize = 4096;
 const MAX_AXES: usize = 128;
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 
-fn label(s: &str) -> Result<()> {
+pub(crate) fn label(s: &str) -> Result<()> {
     if s.is_empty() || s.len() > 255 || s.trim() != s || s.chars().any(char::is_control) {
         return Err(Error::Record);
     }
@@ -38,7 +38,7 @@ impl Coordinates {
             axes: vec![],
         }
     }
-    fn validate(&self) -> Result<()> {
+    pub(crate) fn validate(&self) -> Result<()> {
         label(&self.latent)?;
         label(&self.unit)?;
         if self.axes.len() > MAX_AXES {
@@ -72,7 +72,7 @@ pub enum Law {
     Categories(DirichletMultinomial),
     /// Unknown vector mean and covariance.
     VectorScale(NormalInverseWishart),
-    /// Gaussian vector, possibly singular. Law-only import.
+    /// Gaussian coefficients, possibly singular, with optional linear observations.
     Vector(Gaussian),
     /// Student location-scale law. Law-only import.
     Student(StudentT),
@@ -95,6 +95,8 @@ pub enum Observation {
     Scalar(f64),
     /// Ordered category counts.
     Histogram(Vec<u64>),
+    /// Scalar regression response with design vector and known variance.
+    Linear(regression::RegressionRow),
     /// Gaussian vector observation.
     Vector(Vec<f64>),
 }
@@ -147,6 +149,7 @@ impl Law {
             ),
             (Self::LocationScale(p), Scalar(x)) => Self::LocationScale(p.weighted(x, w)?),
             (Self::Categories(p), Histogram(x)) => Self::Categories(p.weighted(x, w)?),
+            (Self::Vector(p), Linear(x)) => Self::Vector(p.weighted(x, w)?),
             (Self::VectorScale(p), Vector(x)) => Self::VectorScale(p.weighted(x, w)?),
             _ => return Err(Error::Incompatible),
         })
@@ -165,6 +168,7 @@ impl Law {
             (Self::WaitRate(p), Events(x)) => SharedRate.transfer(p)?.prior.log_evidence(x),
             (Self::LocationScale(p), Scalar(x)) => p.log_evidence(x),
             (Self::Categories(p), Histogram(x)) => p.log_evidence(x),
+            (Self::Vector(p), Linear(x)) => p.log_evidence(x),
             (Self::VectorScale(p), Vector(x)) => p.log_evidence(x),
             _ => Err(Error::Incompatible),
         }
@@ -217,10 +221,10 @@ impl History {
         for a in &self.assumptions {
             label(a)?;
         }
-        if matches!(self.baseline, Law::Vector(_) | Law::Student(_)) {
+        if matches!(self.baseline, Law::Student(_)) {
             return Err(Error::Incompatible);
         }
-        if matches!(self.baseline, Law::VectorScale(_))
+        if matches!(self.baseline, Law::VectorScale(_) | Law::Vector(_))
             && (self.atoms.len() as u64) * (coords.axes.len() as u64).pow(3) > 64_000_000
         {
             return Err(Error::Limit);

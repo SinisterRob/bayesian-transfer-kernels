@@ -11,7 +11,13 @@ pub struct Conditioned {
     pub log_evidence: f64,
 }
 
-const MAX_DIM: usize = 512;
+pub(crate) const MAX_DIM: usize = 512;
+
+pub(crate) struct Innovation {
+    pub fit: Conditioned,
+    pub square: f64,
+    pub log_det: f64,
+}
 
 fn dimensions(n: usize, m: usize) -> Result<()> {
     if n == 0 || m == 0 {
@@ -92,7 +98,9 @@ impl Gaussian {
             h[k * n + i] = 1.;
         }
         let remaining: Vec<_> = (0..n).filter(|&i| !used[i]).collect();
-        self.condition(&h, &vec![0.; m * m], values, &remaining)
+        Ok(self
+            .condition(&h, &vec![0.; m * m], values, &remaining)?
+            .fit)
     }
 
     /// Condition on values of H X + e, with independent centered Gaussian noise e.
@@ -104,6 +112,15 @@ impl Gaussian {
         noise: &[f64],
         values: &[f64],
     ) -> Result<Conditioned> {
+        Ok(self.innovation(h, noise, values)?.fit)
+    }
+
+    pub(crate) fn innovation(
+        &self,
+        h: &[f64],
+        noise: &[f64],
+        values: &[f64],
+    ) -> Result<Innovation> {
         let n = self.mean.len();
         dimensions(n, values.len())?;
         self.condition(h, noise, values, &(0..n).collect::<Vec<_>>())
@@ -115,7 +132,7 @@ impl Gaussian {
         noise: &[f64],
         values: &[f64],
         keep: &[usize],
-    ) -> Result<Conditioned> {
+    ) -> Result<Innovation> {
         let (n, m) = (self.mean.len(), values.len());
         if h.len() != n * m || noise.len() != m * m {
             return Err(Error::Shape);
@@ -144,8 +161,8 @@ impl Gaussian {
                 finite((residual[i] - dot(&root[i * d..i * d + i], &residual[..i])) / diag)?;
             log_diag += diag.ln();
         }
-        let log_evidence =
-            finite(-0.5 * (m as f64 * LOG_TAU + dot(&residual, &residual)) - log_diag)?;
+        let square = finite(dot(&residual, &residual))?;
+        let log_evidence = finite(-0.5 * (m as f64 * LOG_TAU + square) - log_diag)?;
         let p = keep.len();
         let mut mean = Vec::with_capacity(p);
         let mut cov = vec![0.; p * p];
@@ -161,9 +178,13 @@ impl Gaussian {
                 cov[j * p + i] = v;
             }
         }
-        Ok(Conditioned {
-            posterior: Self::new(mean, cov)?,
-            log_evidence,
+        Ok(Innovation {
+            fit: Conditioned {
+                posterior: Self::new(mean, cov)?,
+                log_evidence,
+            },
+            square,
+            log_det: 2. * log_diag,
         })
     }
 }
