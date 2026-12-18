@@ -5,6 +5,8 @@
 
 # bayesian-transfer-kernels — Bayesian Transfer Learning in Rust
 
+[Interactive WebAssembly demo](https://sinisterrob.github.io/methods/gaussian-transfer/) · [Benchmark chart](#performance) · [API reference](https://docs.rs/bayesian-transfer-kernels/0.2.0/)
+
 ## Purpose
 
 `bayesian-transfer-kernels` is a pure-Rust numerical library for transferring probability distributions between statistical models. It implements conjugate Bayesian updates, linear regression, Kalman filtering and smoothing, fixed and learned power priors, robust mixtures, cross-family mappings, empirical Bayes estimation, and multi-fidelity simulation.
