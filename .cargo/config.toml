@@ -1,0 +1,3 @@
+# Workstation output boundary: source stays separate from regenerable builds.
+[build]
+target-dir = "/home/robbit/.cache/robbit-builds/cargo/actuarial/public/bayesian-transfer-kernels"
